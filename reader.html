@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>现场手册 · SOP</title>
+<style>body{margin:0;background:#f2f6f7;color:#163648;font:16px/1.8 system-ui}main{max-width:560px;margin:12vh auto;padding:28px}iframe{position:fixed;inset:0;border:0;width:100%;height:100%}</style>
+<main><b>现场手册 · SOP</b><p id="msg">正在载入手册…</p></main>
+<script>
+function layout(){
+ const q=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+ const sop=q('#sop'), tasks=all('#sop .task'), photos=all('#box figure, #sop figure');
+ if(!sop||tasks.length!==20||photos.length!==9)return;
+ const style=document.createElement('style');style.textContent=`
+ #readerBar{display:flex;align-items:center;gap:4px;position:sticky;top:0;z-index:100;background:#123343;padding:10px max(12px,calc((100% - 1130px)/2));color:white;font:600 15px system-ui}
+ #readerBar b{margin-right:auto;letter-spacing:.08em}#readerBar button,.rjump button{font:inherit;border:0;background:transparent;color:inherit;border-radius:7px;padding:10px 15px;cursor:pointer}
+ #readerBar [aria-pressed=true]{color:#103b3e;background:#b8f4dc}.rjump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 22px;color:#056456;font:600 14px system-ui}.rjump button{background:#e3f4ee}
+ .rrow{scroll-margin-top:78px}.rpic figure{margin:0 0 14px!important;width:100%!important}.rpic img{width:100%!important;height:auto!important;max-height:410px!important;object-fit:contain!important}.rpic button{width:100%}.rpic figcaption{font-size:13px;line-height:1.65}.rpic{min-width:0}.rpic small{display:block;margin-bottom:10px;color:#536975}
+ .rflow{padding:22px;background:#edf5f5;border-radius:12px;color:#164453}.rflow div{margin-top:12px;padding:12px;background:white;border-left:3px solid #198677;font-weight:600}
+ @media screen{
+ body[data-read] header,body[data-read] nav,body[data-read] main>:not(#sop),body[data-read] #sop>.group,body[data-read] #sop>figure,body[data-read] #sop>.split,body[data-read] #sop .labels,body[data-read] #sop>.lesson:not(:first-of-type){display:none!important}
+ body[data-read] main{max-width:1190px!important;padding:18px!important;margin:0 auto!important}body[data-read] #sop{margin:0!important;scroll-margin-top:70px}body[data-read] #sop>.unit{display:none}
+ .rtitle{font:bold 26px/1.4 system-ui;color:#153848;margin-bottom:8px}.rrow{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:32px;align-items:start;padding:24px 0;border-top:1px solid #d3dfe3}.rrow .group{margin:0 0 16px!important;line-height:1.5}body[data-read] .rrow .task{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important;gap:10px!important;padding:16px 0!important}body[data-read] .rrow .task>div{grid-column:1/-1}body[data-read] .rrow .task p{font-size:16px!important;line-height:1.75!important}body[data-read] .rrow .task :is(select,textarea){min-width:0!important;width:100%!important;grid-column:auto!important}body[data-read] .rrow .task textarea{height:48px}body[data-read] .rrow .task strong{font-size:17px}.rpic{position:sticky;top:80px}
+ body[data-read=text] .rrow{display:block}body[data-read=text] main{max-width:850px!important}body[data-read=text] :is(.rpic,.identity,.print,.task select,.task textarea,#sop>label,#sop>.identity+.sample){display:none!important}body[data-read=text] .rrow .task{display:block!important}
+ body:not([data-read]) :is(.rleft>.lesson,.rtitle,.rjump,.rpic){display:none}body:not([data-read]) .rrow,body:not([data-read]) .rleft{display:contents}body:not([data-read]) nav{top:60px!important}
+ @media(max-width:800px){.rrow{display:block}.rpic{position:static;margin-top:14px}#readerBar b{display:none}#readerBar{justify-content:center}#readerBar button,.rjump button{padding:10px}.rtitle{font-size:21px}body[data-read] main{padding:8px!important}body[data-read] #sop{padding:14px!important}}
+ }
+ @media print{#readerBar,.rjump,.rtitle,.rleft>.lesson,.rpic{display:none!important}.rrow,.rleft{display:contents}}
+ `;document.head.append(style);
+ const make=(tag,cls,label='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=label;return el};
+ const bar=make('div','', '');bar.id='readerBar';bar.append(make('b','','现场手册'));document.body.prepend(bar);
+ const title=make('div','rtitle'),jump=make('div','rjump');q('#sop .unit').after(title);q('#sop .lesson').after(jump);
+ const heads=all('#sop>.group').slice(1), labels=all('#sop>.labels');
+ const rows=[];let start=0;
+ for(const [i,count] of [7,4,2,7].entries()){
+  const row=make('div','rrow'),left=make('div','rleft'),right=make('div','rpic');rows.push(row);
+  const btn=make('button','',['目视检查','线缆检查','系统与通信','热调试'][i]);btn.onclick=()=>row.scrollIntoView();jump.append(btn);
+  heads[i].before(row);row.append(left,right);left.append(heads[i],labels[i],...tasks.slice(start,start+count));start+=count;
+  const ids=[[0,3,6],[7,5],[8],[]][i];
+  if(i===0)right.append(make('small','','照片仅供认位，可能来自不同箱体。点击可放大。'));
+  for(const id of ids){const fig=photos[id].cloneNode(true);fig.querySelector('button').onclick=()=>photos[id].querySelector('button').click();right.append(fig)}
+  if(i===1){const info=q('#sop .split>div').cloneNode(true);info.className='lesson';info.querySelector('a')?.remove();left.append(info)}
+  if(i===2)left.append(all('#sop>.lesson')[1].cloneNode(true));
+  if(i===3){const flow=make('div','rflow','记录索引 · 本节暂无实拍');for(const t of tasks.slice(13))flow.append(make('div','',t.querySelector('strong').textContent));right.append(flow)}
+ }
+ const buttons=['图文 SOP','纯文字','原大纲'].map((name,i)=>{const b=make('button','',name);bar.append(b);b.onclick=()=>{
+ const here=rows.find(r=>r.getBoundingClientRect().bottom>85&&r.getBoundingClientRect().top<110);
+ const keep=here&&document.body.dataset.read&&i!==2;
+ if(i===2)delete document.body.dataset.read;else document.body.dataset.read=i?'text':'photo';
+ title.textContent=i?'调试要点':'现场调试检查表';buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ window.dispatchEvent(new Event('resize'));if(keep)here.scrollIntoView();else window.scrollTo(0,0)
+ };return b});buttons[0].click();
+}
+async function loadManual(){
+ const key=location.hash.slice(1),msg=document.querySelector('#msg');
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(key)){msg.textContent='请使用带有完整访问码的手册链接。';return}
+ try{
+ const response=await fetch('./sop.html');if(!response.ok)throw Error();
+ const encoded=(await response.text()).split(/['"]/).find(x=>x.length>10000);
+ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const k=await crypto.subtle.importKey('raw',decode(key.replaceAll('-','+').replaceAll('_','/')),'AES-GCM',false,['decrypt']);
+ const bytes=decode(encoded),clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12));
+ const f=document.createElement('iframe');f.title='现场手册';f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
+ f.src=URL.createObjectURL(new Blob([clear,'<script>addEventListener("DOMContentLoaded",',layout.toString(),');<\/script>'],{type:'text/html;charset=utf-8'}));document.body.replaceChildren(f)
+ }catch{msg.textContent='手册载入失败，请检查网络及完整链接。'}
+}
+loadManual();window.onhashchange=()=>location.reload();
+</script></html>
