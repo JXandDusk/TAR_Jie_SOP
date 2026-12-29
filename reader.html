@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#f2f6f7;color:#163648;font:16px/1.8 system-ui}main{max-width:560px;margin:12vh auto;padding:28px}iframe{position:fixed;inset:0;border:0;width:100%;height:100%}</style>
 <main><b>现场手册 · SOP</b><p id="msg">正在载入手册…</p></main>
 <script>
-function layout(){
+function layout(roleText){
  const q=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
  const sop=q('#sop'), tasks=all('#sop .task'), photos=all('#box figure, #sop figure');
  if(!sop||tasks.length!==20||photos.length!==9)return;
@@ -35,7 +35,16 @@ function layout(){
   if(i===0)right.append(make('small','','照片仅供认位，可能来自不同箱体。点击可放大。'));
   for(const id of ids){const fig=photos[id].cloneNode(true);fig.querySelector('button').onclick=()=>photos[id].querySelector('button').click();right.append(fig)}
   if(i===1){const info=q('#sop .split>div').cloneNode(true);info.className='lesson';info.querySelector('a')?.remove();left.append(info)}
-  if(i===2)left.append(all('#sop>.lesson')[1].cloneNode(true));
+  if(i===2){
+   const guide=make('section','roleGuide'),list=make('ol',''),memo=make('aside','');
+   guide.style.cssText='line-height:1.8;margin:14px 0;font-size:16px';
+   list.style.cssText='padding-left:1.45em;margin:10px 0 18px';
+   for(const line of roleText.slice(1,4))list.append(make('li','',line));
+   memo.style.cssText='background:#fff6dd;border-left:4px solid #bc7914;color:#5e400d;padding:14px 18px;border-radius:6px';
+   memo.append(make('strong','',roleText[4]),make('p','',roleText[5]),make('div','',roleText[6]));
+   guide.append(make('h3','',roleText[0]),list,memo);
+   left.append(guide,all('#sop>.lesson')[1].cloneNode(true));
+  }
   if(i===3){const flow=make('div','rflow','记录索引 · 本节暂无实拍');for(const t of tasks.slice(13))flow.append(make('div','',t.querySelector('strong').textContent));right.append(flow)}
  }
  const buttons=['图文 SOP','纯文字','原大纲'].map((name,i)=>{const b=make('button','',name);bar.append(b);b.onclick=()=>{
@@ -55,8 +64,10 @@ async function loadManual(){
  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const k=await crypto.subtle.importKey('raw',decode(key.replaceAll('-','+').replaceAll('_','/')),'AES-GCM',false,['decrypt']);
  const bytes=decode(encoded),clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12));
+ const data=decode('3FoeYuLvELsDa2nI0JCYhqLO6RUXLwENxJ2dYkhvd7F+uy4K5xcDHBjY9oTBpAGMVixYV5Gbdq+eMY1i767cog8MIApGQrfgfQ91ovJZjoCZXVBGjZeYaaQKboI1zKuHo5w38FJxh9T8Y++T4D7V7BX67VXuR//l5BaTMkN8vMNv9W3ll8afpBRDLk5EtkASHdBeQ/NIIGlcdtgqZAVzOq/RWGgLWKPCEHe80QJE8xMNCnw6B/TsadSDvdAPtKugYW8f1IXlasjP14uDzWk8Ie0MlRUtIui9pLqyJ5Ve7uXtSu089wMQx0VSbuj4JoesnKr9UnM44nO8495+buegybj7PUk7UcI5QgUQHLPjXR66Mfp1iPkfQ35TRkM4AOAfjWQvPL8lWfJgrf38FyWwxqPb2wSq8rx3QZcZcy7ksNJw6iNPMzPDdU4djUx02waGnFrArknG1tgD9rPWVFW240BDGiKFYsTgTHcj4KYYulHJYHYenYKW9iBYoJQbt10NAetXMVfYpbvOjeMsITzAViSkV1a7bktKNDYojAgFEfUV5jr27zeuBHQJ/gKt318nyzeDoNVkMLql/j2ivyjoPci0m6PqZ0+RSsGhl0dP8RgkxpUcrUo/d1aboaWVRRblJbxm95v7n+shPurgiGu0esmUFZPAjNnibzrmrck/8pmS8eHIAej04rao7luYnGMZ5TV93dd17qXr+dtb5BcCiqU8P2gQNLy6DkQZ2QwdOATZ0qQugDluv+yPOppWN4RIDkJvrzOzmsuYUTvBOHB+Gy8Yf1fu+qcdFYoAK2e29+ASxjkvh7zztzip5qMkW8yfbWfIJNB2jCzqAlxtTUBCtnBh0JDzeJqMYa309R0mzTIQMKOQqr6kQsEIqX5isq8YARizVCaGoUmKO6wCV5iWbE+OX25Bws/GO1+G4FKnzUh9HXoXnKuABq3FCz4Qewa8hUZm6GqKaRI9b2vCfDDepC2mlcfoG7TNHrPnNCFCpBmAjaLlVFD6afynxqU680JDOnK9upuP/22u94wlYG3hlq6eqZt5qmx99VUc2rvnIYGTqUiHprdqTkA5ebX+sQhzVB8u9Q6VcqMg3Hid8utRHKmk+EthBBqU2irmimMqRpHmlby74RcldCsdRBpFTPCDdfMMYxxOnqTpIr3xGm+crLLrYZni/CcpiKhsWeUPoe/a8+tCvCRoO84rwwA/MJKu4YJ66IeTWhqm18Dfgg705aR46FC9NDwNgAc=');
+ const note=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},k,data.slice(12))));
  const f=document.createElement('iframe');f.title='现场手册';f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
- f.srcdoc=new TextDecoder().decode(clear).replace(/<head\b[^>]*>/i,'$&<base href="about:srcdoc">')+'<script>addEventListener("DOMContentLoaded",'+layout.toString()+');<\/script>';document.body.replaceChildren(f)
+ f.srcdoc=new TextDecoder().decode(clear).replace(/<head\b[^>]*>/i,'$&<base href="about:srcdoc">')+'<script>addEventListener("DOMContentLoaded",()=>('+layout.toString()+')('+JSON.stringify(note).replaceAll('<','\\u003c')+'));<\/script>';document.body.replaceChildren(f)
  }catch{msg.textContent='手册载入失败，请检查网络及完整链接。'}
 }
 loadManual();window.onhashchange=()=>location.reload();
