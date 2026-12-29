@@ -43,6 +43,20 @@ function layout(roleText){
    memo.style.cssText='background:#fff6dd;border-left:4px solid #bc7914;color:#5e400d;padding:14px 18px;border-radius:6px';
    memo.append(make('strong','',roleText[4]),make('p','',roleText[5]),make('div','',roleText[6]));
    guide.append(make('h3','',roleText[0]),list,memo);
+   const panel=make('div','portMap'),grid=make('div','portGrid');
+   panel.style.cssText='padding:15px;background:#f1f6f7;border-radius:12px;margin:12px 0';
+   grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0';
+   ['#ea661d','#303e46','#26ac76','#202d39'].forEach((color,j)=>{
+    const focus=j===0||j===3,cell=make('div',''),dot=make('div','');
+    cell.style.cssText='background:white;text-align:center;padding:10px 2px;border-radius:9px;border:2px solid '+(focus?'#07856c':'#d8e2e5');
+    dot.style.cssText='width:30px;height:30px;border-radius:50%;margin:0 auto 5px;background:'+color+';border:4px solid #97b8ac';
+    cell.append(dot,make('strong','',roleText[13+j]),make('small','',roleText[9+j]));grid.append(cell)
+   });
+   panel.append(make('strong','',roleText[7]),grid,make('small','',roleText[17]));
+   right.append(panel);
+   const ports=make('div','');ports.style.cssText='border-left:4px solid #008467;padding:12px 16px;background:#edf8f4;margin-bottom:14px';
+   ports.append(make('strong','',roleText[7]),make('div','',roleText[8]),make('div','',roleText[13]+' · '+roleText[9]+' ｜ '+roleText[16]+' · '+roleText[12]));
+   guide.insertBefore(ports,memo);
    left.append(guide,all('#sop>.lesson')[1].cloneNode(true));
   }
   if(i===3){const flow=make('div','rflow','记录索引 · 本节暂无实拍');for(const t of tasks.slice(13))flow.append(make('div','',t.querySelector('strong').textContent));right.append(flow)}
@@ -64,7 +78,7 @@ async function loadManual(){
  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const k=await crypto.subtle.importKey('raw',decode(key.replaceAll('-','+').replaceAll('_','/')),'AES-GCM',false,['decrypt']);
  const bytes=decode(encoded),clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12));
- const data=decode('3FoeYuLvELsDa2nI0JCYhqLO6RUXLwENxJ2dYkhvd7F+uy4K5xcDHBjY9oTBpAGMVixYV5Gbdq+eMY1i767cog8MIApGQrfgfQ91ovJZjoCZXVBGjZeYaaQKboI1zKuHo5w38FJxh9T8Y++T4D7V7BX67VXuR//l5BaTMkN8vMNv9W3ll8afpBRDLk5EtkASHdBeQ/NIIGlcdtgqZAVzOq/RWGgLWKPCEHe80QJE8xMNCnw6B/TsadSDvdAPtKugYW8f1IXlasjP14uDzWk8Ie0MlRUtIui9pLqyJ5Ve7uXtSu089wMQx0VSbuj4JoesnKr9UnM44nO8495+buegybj7PUk7UcI5QgUQHLPjXR66Mfp1iPkfQ35TRkM4AOAfjWQvPL8lWfJgrf38FyWwxqPb2wSq8rx3QZcZcy7ksNJw6iNPMzPDdU4djUx02waGnFrArknG1tgD9rPWVFW240BDGiKFYsTgTHcj4KYYulHJYHYenYKW9iBYoJQbt10NAetXMVfYpbvOjeMsITzAViSkV1a7bktKNDYojAgFEfUV5jr27zeuBHQJ/gKt318nyzeDoNVkMLql/j2ivyjoPci0m6PqZ0+RSsGhl0dP8RgkxpUcrUo/d1aboaWVRRblJbxm95v7n+shPurgiGu0esmUFZPAjNnibzrmrck/8pmS8eHIAej04rao7luYnGMZ5TV93dd17qXr+dtb5BcCiqU8P2gQNLy6DkQZ2QwdOATZ0qQugDluv+yPOppWN4RIDkJvrzOzmsuYUTvBOHB+Gy8Yf1fu+qcdFYoAK2e29+ASxjkvh7zztzip5qMkW8yfbWfIJNB2jCzqAlxtTUBCtnBh0JDzeJqMYa309R0mzTIQMKOQqr6kQsEIqX5isq8YARizVCaGoUmKO6wCV5iWbE+OX25Bws/GO1+G4FKnzUh9HXoXnKuABq3FCz4Qewa8hUZm6GqKaRI9b2vCfDDepC2mlcfoG7TNHrPnNCFCpBmAjaLlVFD6afynxqU680JDOnK9upuP/22u94wlYG3hlq6eqZt5qmx99VUc2rvnIYGTqUiHprdqTkA5ebX+sQhzVB8u9Q6VcqMg3Hid8utRHKmk+EthBBqU2irmimMqRpHmlby74RcldCsdRBpFTPCDdfMMYxxOnqTpIr3xGm+crLLrYZni/CcpiKhsWeUPoe/a8+tCvCRoO84rwwA/MJKu4YJ66IeTWhqm18Dfgg705aR46FC9NDwNgAc=');
+ const data=decode('jg27Ketdx6SqwQvjw0ie2Au4PdmP/HO72KXP5c8ic6A/fBCPoJZV0QtEIBCafBCMUD2UhPMUKnc3iQyNazUR0pUHWn1t9M7N9JJkINWdbWlq55a3u95h2RfiqDHXh/J42ytsgTBQmpzR84yC8R/hAc5qEvUfxeqJxjDiqHna+exGLjCnRb1oMYSiRwNOmER+DvyjvLnTUJgfLVc5+blB+LpiVBB4HFIh6gyyafoquG6Mpf40ASfF+vrh+YWIXIUJfgi8ZNE+kOdFcH2eZsSBOH4M3Js8328hXQ74/PaG3MoywaCwxO9dxUOiuCkwqCb5AhEvJeNwnNiIVQQCcDMmJncEp4S6LFwx3WMPbeeSMGO0rHYOgjofnYxC+JLDD3LJOi42hfOeZzZ5c1jnaorO4knNlpp57acoNFkyVeSrSo6M0MkbS9l6xq2QV/gWlEY0eS8m3i/gtDRdFwWCZOnrp3aSOtj4gwvZLSpxTkwCF16H+vqkGg8ye481Q04uj6gquNIC0LlSV/R0Qx65/1CJZuFuMfjk3XK4bMAVgvt28nC0sIDqahlLmKYTmgPhxI4EbP9E1XSbaxHYq+CKAQwUftBtp1+sHDtiRzI5jdxjO4blLKl4zNyCkVPBf1UvRIjIg+lLGMgNui6xeaGP4QX715T3wAjNk4faeDcbtGeXB0dFsckQX3F8JnNIbX8d4RjWCnoc8iXcWVvNqzWNmQIgNkwzVn4eOh1Rq5BIgoAexSEs4ZNrTrttX+Gf/H8kW4NkmfwD1zdXg4GD09zzGWKRtwbaZOKrBIoFhsozV0rPuGB0YbBlA/ao516rp180hItm9mWfMscHVn2/A+YmyLAt41ZZzGPMpNgDWd0WZoVH5W+BQDwL7bZcwJZy9fiJRL5k4UgCZikIBWMRpyFZeVXorDmmgppBKm9v7Icq+PN0cG//nav48thVuyb40fHx89lAuz31C7GY3mZhQZYK02rA8aCOrBrbAajbMr5UaHc1LmhzQO72Z2vzmFl8bpLGw/R+GOe+5VByeJIxOEwr3sGvA3Rb7MGtTrI5qtfSh3tjTz433Hf+VsWE1kw/a0KYWy/YwoGyKc402jX/9Js6wxiDSJITR89kQLwrHBlWbremcS+GIcIdIbhppAUdIdwMHg6QgGu8+ptxs7zsLF94JRCzbxWjJbhFyRSI4R8fbwmEehqIv49AT7QiERwflorC5PtRLTjw9BNHBSva5fYJNZ3YNExE7mEj9t5tBZ/KMAcN//HTODExGKJp/5TTZs8U+SwJiCHa+P5e/scfxrSVrnovgjhdtwLHDyh4wuLH1LSGn3j82FQPjUZjoF2u84dS6KFEzcp9tFSaboyRZEBLH+qr6uNfcSlXfcZQl5vP6KKWV0TotjFx/wmdm11JEygzvsEEBGZSHGDQ8GU+V0TpcSaJhf09Q46vRa9Vekd5KRjoQIWfgWTvPEDwvVKqOhFz44/9X5KD0s4RbWeaGhYrzghAeWZg7LSSUuNgxGwzNWE+5thCXC7f9mSZllSSZmsZ5u9ulRr6UIoOtXs0k6e/XRNELg3zpBacMn/eoilFzs1QnshdsdvmQ+ZwXwXwIz/jj3vcrAbTx8xcOq+37vCF5iMiTnLzSsgC1KUspZXTD042C+4a/NY8AwbsAV2TgxBZ65ASPBk3U58hx4czg/golGkN8tO/jnn1FKENVaACK2WcFZi/XDkkYaLY9MxLhwLUEb/jLfED5e1Gmqeipee+OfXO3p9sDPlvBwBl4j/WrJZtAkTyLyOO62pxniTHBxU7UxzNjoBOibZkW2qy5BF0I3jxDUX30VxNZIy1F+WTr69M3Ao=');
  const note=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},k,data.slice(12))));
  const f=document.createElement('iframe');f.title='现场手册';f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
  f.srcdoc=new TextDecoder().decode(clear).replace(/<head\b[^>]*>/i,'$&<base href="about:srcdoc">')+'<script>addEventListener("DOMContentLoaded",()=>('+layout.toString()+')('+JSON.stringify(note).replaceAll('<','\\u003c')+'));<\/script>';document.body.replaceChildren(f)
