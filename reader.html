@@ -56,7 +56,7 @@ async function loadManual(){
  const k=await crypto.subtle.importKey('raw',decode(key.replaceAll('-','+').replaceAll('_','/')),'AES-GCM',false,['decrypt']);
  const bytes=decode(encoded),clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12));
  const f=document.createElement('iframe');f.title='现场手册';f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
- f.src=URL.createObjectURL(new Blob([clear,'<script>addEventListener("DOMContentLoaded",',layout.toString(),');<\/script>'],{type:'text/html;charset=utf-8'}));document.body.replaceChildren(f)
+ f.srcdoc=new TextDecoder().decode(clear).replace(/<head\b[^>]*>/i,'$&<base href="about:srcdoc">')+'<script>addEventListener("DOMContentLoaded",'+layout.toString()+');<\/script>';document.body.replaceChildren(f)
  }catch{msg.textContent='手册载入失败，请检查网络及完整链接。'}
 }
 loadManual();window.onhashchange=()=>location.reload();
